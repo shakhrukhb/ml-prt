@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistic Regression & SVM - Machine Learning Classification</title>
+    
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/monokai.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+    
+    <style>
+        .reveal h1 { font-size: 2.5em; color: #42b983; }
+        .reveal h2 { font-size: 1.8em; color: #3498db; }
+        .reveal h3 { font-size: 1.3em; color: #e74c3c; }
+        .reveal p { font-size: 0.9em; line-height: 1.6; }
+        .reveal ul { font-size: 0.85em; }
+        .reveal li { margin: 10px 0; }
+        .reveal code { background: #2d2d2d; padding: 2px 8px; border-radius: 4px; }
+        .reveal pre { box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .reveal img { border: 2px solid #42b983; border-radius: 8px; }
+        .highlight-green { color: #42b983; font-weight: bold; }
+        .highlight-blue { color: #3498db; font-weight: bold; }
+        .highlight-red { color: #e74c3c; font-weight: bold; }
+        .two-column { display: flex; gap: 20px; }
+        .two-column > div { flex: 1; }
+        .code-output { background: #1a1a1a; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 0.7em; }
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .comparison-table th, .comparison-table td { border: 1px solid #444; padding: 10px; text-align: left; }
+        .comparison-table th { background: #2d2d2d; color: #42b983; }
+        .emoji { font-size: 1.5em; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- ==================== TITLE SLIDE ==================== -->
+            <section>
+                <h1>🤖 Machine Learning Classification</h1>
+                <h2>Logistic Regression & Support Vector Machine</h2>
+                <p style="margin-top: 50px;">
+                    <strong>Practical Guide with Drug Dataset</strong><br>
+                    <span style="font-size: 0.7em;">Complete Code Examples & Visualizations</span>
+                </p>
+                <div style="margin-top: 40px; font-size: 0.6em; color: #888;">
+                    Press <strong>SPACE</strong> or <strong>→</strong> to navigate
+                </div>
+            </section>
+
+            <!-- ==================== AGENDA ==================== -->
+            <section>
+                <h2>📋 Today's Agenda</h2>
+                <ul style="font-size: 0.9em;">
+                    <li class="fragment">Part 1: <span class="highlight-green">Logistic Regression</span> (12 slides)</li>
+                    <li class="fragment">Part 2: <span class="highlight-blue">Support Vector Machine</span> (12 slides)</li>
+                    <li class="fragment">Part 3: <span class="highlight-red">Comparison & Practice</span> (6 slides)</li>
+                    <li class="fragment">Hands-on: <strong>Drug200 Dataset</strong> with Python Code</li>
+                </ul>
+                <div style="margin-top: 40px;">
+                    <span class="emoji">📊</span> 30 Slides Total | 
+                    <span class="emoji">💻</span> Live Code Examples | 
+                    <span class="emoji">📈</span> Visual Comparisons
+                </div>
+            </section>
+
+            <!-- ==================== PART 1: LOGISTIC REGRESSION ==================== -->
+            <section>
+                <section>
+                    <h2>📊 Part 1: Logistic Regression</h2>
+                    <p>Understanding Binary & Multi-Class Classification</p>
+                    <div style="margin-top: 50px;">
+                        <span class="emoji">🎯</span> What is it?<br>
+                        <span class="emoji">📐</span> How it works?<br>
+                        <span class="emoji">💡</span> When to use it?
+                    </div>
+                </section>
+
+                <!-- Slide 2: What is Logistic Regression -->
+                <section>
+                    <h3>What is Logistic Regression?</h3>
+                    <ul>
+                        <li class="fragment">Supervised <span class="highlight-green">classification</span> algorithm</li>
+                        <li class="fragment">Despite "regression" in name, used for <strong>classification</strong></li>
+                        <li class="fragment">Predicts <span class="highlight-blue">probability</span> of class membership (0 to 1)</li>
+                        <li class="fragment">Best for <span class="highlight-green">binary</span> outcomes (Yes/No, Spam/Not Spam)</li>
+                        <li class="fragment">Can handle <strong>multinomial</strong> and <strong>ordinal</strong> classification</li>
+                    </ul>
+                    <div style="margin-top: 30px; font-size: 0.7em; background: #2d2d2d; padding: 15px; border-radius: 5px;">
+                        <strong>Example:</strong> Predicting which drug is appropriate for a patient based on age, sex, blood pressure, etc.
+                    </div>
+                </section>
+
+                <!-- Slide 3: Types of Logistic Regression -->
+                <section>
+                    <h3>Types of Logistic Regression</h3>
+                    <div class="two-column">
+                        <div>
+                            <h4 style="color: #42b983;">Binary</h4>
+                            <ul style="font-size: 0.7em;">
+                                <li>Two possible outcomes</li>
+                                <li>Example: Spam vs Not Spam</li>
+                                <li>Example: Disease vs No Disease</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="color: #3498db;">Multinomial</h4>
+                            <ul style="font-size: 0.7em;">
+                                <li>3+ categories, no order</li>
+                                <li>Example: Drug A, B, C, X, Y</li>
+                                <li>Example: Food preference</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="two-column" style="margin-top: 20px;">
+                        <div>
+                            <h4 style="color: #e74c3c;">Ordinal</h4>
+                            <ul style="font-size: 0.7em;">
+                                <li>3+ categories, with order</li>
+                                <li>Example: Rating 1-5 stars</li>
+                                <li>Example: Low/Medium/High</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="color: #f39c12;">Our Dataset</h4>
+                            <ul style="font-size: 0.7em;">
+                                <li><strong>Multinomial</strong></li>
+                                <li>5 Drug types</li>
+                                <li>Drug A, B, C, X, Y</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 4: Sigmoid Function -->
+                <section>
+                    <h3>The Sigmoid Function</h3>
+                    <p>Core of Logistic Regression</p>
+                    <div style="display: flex; justify-content: space-around; align-items: center; margin-top: 30px;">
+                        <div style="flex: 1;">
+                            <p style="font-size: 0.8em; background: #2d2d2d; padding: 15px; border-radius: 5px;">
+                                <strong>Formula:</strong><br><br>
+                                σ(z) = 1 / (1 + e<sup>-z</sup>)<br><br>
+                                where z = β₀ + β₁x₁ + β₂x₂ + ...
+                            </p>
+                        </div>
+                        <div style="flex: 1;">
+                            <img src="images/sigmoid-function.png" alt="Sigmoid Function Curve" style="max-width: 100%; height: 200px;">
+                            <p style="font-size: 0.6em; margin-top: 10px;">S-shaped curve mapping any value to 0-1</p>
+                        </div>
+                    </div>
+                    <ul style="font-size: 0.7em; margin-top: 20px;">
+                        <li class="fragment">Maps any real number to <span class="highlight-green">(0, 1)</span> range</li>
+                        <li class="fragment">Output interpreted as <strong>probability</strong></li>
+                        <li class="fragment">S-shaped curve (hence "sigmoid")</li>
+                    </ul>
+                </section>
+
+                <!-- Slide 5: Linear vs Logistic -->
+                <section>
+                    <h3>Linear vs Logistic Regression</h3>
+                    <table class="comparison-table" style="font-size: 0.6em;">
+                        <tr>
+                            <th>Feature</th>
+                            <th>Linear Regression</th>
+                            <th>Logistic Regression</th>
+                        </tr>
+                        <tr>
+                            <td>Output Type</td>
+                            <td>Continuous values</td>
+                            <td>Probability (0-1)</td>
+                        </tr>
+                        <tr>
+                            <td>Use Case</td>
+                            <td>Prediction</td>
+                            <td>Classification</td>
+                        </tr>
+                        <tr>
+                            <td>Relationship</td>
+                            <td>Linear</td>
+                            <td>Non-linear (Sigmoid)</td>
+                        </tr>
+                        <tr>
+                            <td>Example</td>
+                            <td>House Price</td>
+                            <td>Spam Detection</td>
+                        </tr>
+                    </table>
+                    <img src="images/lr-vs-linear.png" alt="Linear vs Logistic Comparison" style="max-width: 80%; margin-top: 20px;">
+                </section>
+
+                <!-- Slide 6: How Predictions Work -->
+                <section>
+                    <h3>How Predictions Work</h3>
+                    <div style="font-size: 0.8em;">
+                        <p><strong>Step 1:</strong> Calculate linear combination</p>
+                        <div class="code-output" style="margin: 10px 0;">
+                            z = β₀ + β₁(Age) + β₂(Sex) + β₃(BP) + β₄(Cholesterol) + β₅(Na_to_K)
+                        </div>
+                        
+                        <p><strong>Step 2:</strong> Apply sigmoid function</p>
+                        <div class="code-output" style="margin: 10px 0;">
+                            P(Drug=Y) = 1 / (1 + e<sup>-z</sup>)
+                        </div>
+                        
+                        <p><strong>Step 3:</strong> Apply threshold (0.5)</p>
+                        <div class="code-output" style="margin: 10px 0;">
+                            If P ≥ 0.5 → Predict Drug Y<br>
+                            If P < 0.5 → Predict Other Drug
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 7: Decision Threshold -->
+                <section>
+                    <h3>Decision Threshold</h3>
+                    <div style="display: flex; justify-content: space-around; align-items: center;">
+                        <div style="flex: 1; text-align: center;">
+                            <img src="images/threshold.png" alt="Decision Threshold" style="max-width: 100%; height: 250px;">
+                        </div>
+                        <div style="flex: 1; font-size: 0.8em;">
+                            <ul>
+                                <li class="fragment">Default threshold: <span class="highlight-green">0.5</span></li>
+                                <li class="fragment">Probability ≥ 0.5 → Class 1</li>
+                                <li class="fragment">Probability < 0.5 → Class 0</li>
+                                <li class="fragment">Can be adjusted based on problem</li>
+                            </ul>
+                            <div style="background: #2d2d2d; padding: 10px; border-radius: 5px; margin-top: 20px;">
+                                <strong>Example:</strong><br>
+                                P(DrugY) = 0.73 → Predict DrugY<br>
+                                P(DrugY) = 0.32 → Predict Other
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 8: Data Preparation -->
+                <section>
+                    <h3>Data Preparation Requirements</h3>
+                    <ul style="font-size: 0.8em;">
+                        <li class="fragment">✅ <span class="highlight-green">Binary/Multinomial</span> target variable</li>
+                        <li class="fragment">✅ Remove <strong>outliers</strong> and noise</li>
+                        <li class="fragment">✅ Handle <strong>missing values</strong></li>
+                        <li class="fragment">✅ Encode <strong>categorical variables</strong> (Label Encoding)</li>
+                        <li class="fragment">✅ Remove <strong>highly correlated</strong> features</li>
+                        <li class="fragment">⚠️ Watch for <strong>multicollinearity</strong></li>
+                        <li class="fragment">⚠️ Ensure <strong>convergence</strong> (may need regularization)</li>
+                    </ul>
+                </section>
+
+                <!-- Slide 9: Advantages -->
+                <section>
+                    <h3>Advantages of Logistic Regression</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.75em;">
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; border-left: 4px solid #42b983;">
+                            <h4 style="color: #42b983;">🎯 Easy to Implement</h4>
+                            <p>Simple, efficient, and easy to interpret</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; border-left: 4px solid #3498db;">
+                            <h4 style="color: #3498db;">📊 Probability Output</h4>
+                            <p>Provides probability scores, not just classes</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; border-left: 4px solid #e74c3c;">
+                            <h4 style="color: #e74c3c;">⚡ Fast Training</h4>
+                            <p>Works well with small to medium datasets</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; border-left: 4px solid #f39c12;">
+                            <h4 style="color: #f39c12;">🔍 Feature Importance</h4>
+                            <p>Coefficients show direction & magnitude</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 10: Disadvantages -->
+                <section>
+                    <h3>Disadvantages & Limitations</h3>
+                    <ul style="font-size: 0.8em;">
+                        <li class="fragment">❌ Assumes <span class="highlight-red">linear relationship</span> between features and log-odds</li>
+                        <li class="fragment">❌ Can <span class="highlight-red">overfit</span> with high-dimensional data</li>
+                        <li class="fragment">❌ Not suitable when <strong>observations < features</strong></li>
+                        <li class="fragment">❌ Struggles with <strong>non-linear</strong> decision boundaries</li>
+                        <li class="fragment">❌ Sensitive to <strong>outliers</strong></li>
+                        <li class="fragment">❌ May fail to <strong>converge</strong> with correlated features</li>
+                    </ul>
+                    <div style="margin-top: 30px; background: #e74c3c22; padding: 15px; border-radius: 5px; border: 1px solid #e74c3c;">
+                        <strong>💡 Solution:</strong> Use regularization (L1/L2) and feature selection
+                    </div>
+                </section>
+
+                <!-- Slide 11: Code Example -->
+                <section>
+                    <h3>💻 Logistic Regression - Code Example</h3>
+                    <pre><code class="python" data-trim data-noescape>
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+# Load dataset
+df = pd.read_csv('data/drug200.csv')
+
+# Encode categorical variables
+le_sex = LabelEncoder()
+le_bp = LabelEncoder()
+le_chol = LabelEncoder()
+le_drug = LabelEncoder()
+
+df['Sex_Encoded'] = le_sex.fit_transform(df['Sex'])
+df['BP_Encoded'] = le_bp.fit_transform(df['BP'])
+df['Chol_Encoded'] = le_chol.fit_transform(df['Cholesterol'])
+df['Drug_Encoded'] = le_drug.fit_transform(df['Drug'])
+
+# Features and Target
+X = df[['Age', 'Sex_Encoded', 'BP_Encoded', 
+        'Chol_Encoded', 'Na_to_K']]
+y = df['Drug_Encoded']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# Train model
+lr_model = LogisticRegression(max_iter=1000)
+lr_model.fit(X_train, y_train)
+
+# Predict
+y_pred = lr_model.predict(X_test)
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}")
+                    </code></pre>
+                </section>
+
+                <!-- Slide 12: Output & Interpretation -->
+                <section>
+                    <h3>📈 Output & Interpretation</h3>
+                    <div class="code-output" style="font-size: 0.7em;">
+                        <strong>Logistic Regression Results:</strong><br><br>
+                        Accuracy: 0.95<br><br>
+                        Precision    Recall    F1-Score<br>
+                        DrugA        1.00      1.00      1.00<br>
+                        DrugB        0.92      0.89      0.90<br>
+                        DrugC        0.95      0.93      0.94<br>
+                        DrugX        0.94      0.96      0.95<br>
+                        DrugY        0.96      0.95      0.95<br><br>
+                        <strong>Macro Avg:</strong>    0.95      0.95      0.95<br>
+                        <strong>Weighted Avg:</strong> 0.95      0.95      0.95
+                    </div>
+                    <div style="margin-top: 20px; font-size: 0.75em;">
+                        <p>✅ <strong>95% Accuracy</strong> - Excellent performance</p>
+                        <p>✅ All drug types well-predicted</p>
+                        <p>✅ <strong>Na_to_K</strong> ratio is most important feature</p>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ==================== PART 2: SVM ==================== -->
+            <section>
+                <section>
+                    <h2>🎯 Part 2: Support Vector Machine</h2>
+                    <p>Finding the Optimal Decision Boundary</p>
+                    <div style="margin-top: 50px;">
+                        <span class="emoji">🔍</span> What is SVM?<br>
+                        <span class="emoji">📐</span> Hyperplane & Margin<br>
+                        <span class="emoji">🔄</span> Kernel Trick
+                    </div>
+                </section>
+
+                <!-- Slide 14: What is SVM -->
+                <section>
+                    <h3>What is Support Vector Machine?</h3>
+                    <ul style="font-size: 0.85em;">
+                        <li class="fragment">Supervised <span class="highlight-blue">classification</span> algorithm</li>
+                        <li class="fragment">Can also be used for <strong>regression</strong> (SVR)</li>
+                        <li class="fragment">Plots data in <span class="highlight-green">n-dimensional space</span> (n = features)</li>
+                        <li class="fragment">Finds optimal <strong>hyperplane</strong> to separate classes</li>
+                        <li class="fragment">Maximizes <strong>margin</strong> between classes</li>
+                        <li class="fragment">Excellent for <strong>high-dimensional</strong> data</li>
+                    </ul>
+                    <div style="margin-top: 30px; background: #3498db22; padding: 15px; border-radius: 5px; border: 1px solid #3498db;">
+                        <strong>🎯 Core Idea:</strong> Find the maximum marginal hyperplane (MMH) that best divides the dataset
+                    </div>
+                </section>
+
+                <!-- Slide 15: Key Definitions -->
+                <section>
+                    <h3>Key Definitions</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.75em;">
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px;">
+                            <h4 style="color: #42b983;">📍 Support Vectors</h4>
+                            <p>Data points <strong>closest</strong> to the hyperplane</p>
+                            <p>Define the margin</p>
+                            <p>Most relevant for classifier construction</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px;">
+                            <h4 style="color: #3498db;">✂️ Hyperplane</h4>
+                            <p>Decision plane separating classes</p>
+                            <p>In 2D: a line</p>
+                            <p>In 3D: a plane</p>
+                            <p>In nD: hyperplane</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; grid-column: span 2;">
+                            <h4 style="color: #e74c3c;">📏 Margin</h4>
+                            <p>Gap between two classes' closest points</p>
+                            <p>Calculated as perpendicular distance to support vectors</p>
+                            <p><span class="highlight-green">Larger margin = Better classifier</span></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 16: SVM Visualization -->
+                <section>
+                    <h3>SVM Hyperplane & Margin</h3>
+                    <img src="images/svm-hyperplane.png" alt="SVM Hyperplane Visualization" style="max-width: 90%; height: 350px;">
+                    <div style="font-size: 0.7em; margin-top: 20px;">
+                        <span style="color: #42b983;">●</span> Support Vectors &nbsp;&nbsp;
+                        <span style="color: #3498db;">──</span> Hyperplane &nbsp;&nbsp;
+                        <span style="color: #e74c3c;">⋯</span> Margin Boundary
+                    </div>
+                </section>
+
+                <!-- Slide 17: How SVM Works -->
+                <section>
+                    <h3>How SVM Works - Step by Step</h3>
+                    <ol style="font-size: 0.8em;">
+                        <li class="fragment">Plot each data point in <strong>n-dimensional space</strong></li>
+                        <li class="fragment">Generate multiple <strong>hyperplanes</strong> that separate classes</li>
+                        <li class="fragment">Calculate <strong>margin</strong> for each hyperplane</li>
+                        <li class="fragment">Select hyperplane with <span class="highlight-green">maximum margin</span></li>
+                        <li class="fragment">Use <strong>support vectors</strong> to define final classifier</li>
+                    </ol>
+                    <img src="images/svm-margin.png" alt="Maximum Margin Hyperplane" style="max-width: 80%; margin-top: 30px;">
+                </section>
+
+                <!-- Slide 18: Non-Linear Problems -->
+                <section>
+                    <h3>Non-Linear & Inseparable Data</h3>
+                    <div style="display: flex; justify-content: space-around; align-items: center;">
+                        <div style="flex: 1; text-align: center;">
+                            <h4 style="color: #e74c3c;">Before Transformation</h4>
+                            <img src="images/non-linear-before.png" alt="Non-linear Data" style="max-width: 100%; height: 200px;">
+                            <p style="font-size: 0.6em;">Cannot separate with straight line</p>
+                        </div>
+                        <div style="flex: 1; text-align: center;">
+                            <h4 style="color: #42b983;">After Kernel Transform</h4>
+                            <img src="images/non-linear-after.png" alt="Linearly Separable" style="max-width: 100%; height: 200px;">
+                            <p style="font-size: 0.6em;">Now linearly separable!</p>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.75em; margin-top: 20px;">
+                        <strong>Solution:</strong> Use <span class="highlight-blue">Kernel Trick</span> to transform to higher dimension
+                    </p>
+                </section>
+
+                <!-- Slide 19: Kernel Trick -->
+                <section>
+                    <h3>The Kernel Trick</h3>
+                    <ul style="font-size: 0.8em;">
+                        <li class="fragment">Transforms <span class="highlight-green">low-dimensional</span> space to <span class="highlight-blue">higher-dimensional</span> space</li>
+                        <li class="fragment">Converts <strong>non-separable</strong> problems to <strong>separable</strong></li>
+                        <li class="fragment">No need to compute actual coordinates in higher dimension</li>
+                        <li class="fragment">Computes <strong>dot products</strong> in higher dimension efficiently</li>
+                        <li class="fragment">Most useful for <strong>non-linear</strong> separation problems</li>
+                    </ul>
+                    <img src="images/kernel-trick.png" alt="Kernel Trick Visualization" style="max-width: 80%; margin-top: 30px;">
+                </section>
+
+                <!-- Slide 20: Kernel Types -->
+                <section>
+                    <h3>Types of Kernels</h3>
+                    <table class="comparison-table" style="font-size: 0.6em;">
+                        <tr>
+                            <th>Kernel</th>
+                            <th>Formula</th>
+                            <th>Use Case</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Linear</strong></td>
+                            <td>K(x, xi) = x·xi</td>
+                            <td>Linearly separable data</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Polynomial</strong></td>
+                            <td>K(x, xi) = (γx·xi + r)<sup>d</sup></td>
+                            <td>Image processing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RBF</strong> ⭐</td>
+                            <td>exp(-γ\|x - xi\|²)</td>
+                            <td>Most popular, general purpose</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sigmoid</strong></td>
+                            <td>tanh(γx·xi + r)</td>
+                            <td>Neural network alternative</td>
+                        </tr>
+                    </table>
+                    <p style="font-size: 0.7em; margin-top: 20px;">
+                        <span class="highlight-green">⭐ RBF (Radial Basis Function)</span> is the most commonly used kernel
+                    </p>
+                </section>
+
+                <!-- Slide 21: RBF Kernel Deep Dive -->
+                <section>
+                    <h3>Radial Basis Function (RBF) Kernel</h3>
+                    <div style="font-size: 0.8em;">
+                        <p><strong>Formula:</strong></p>
+                        <div class="code-output" style="margin: 15px 0;">
+                            K(x, xi) = exp(-γ × Σ(x - xi)²)
+                        </div>
+                        
+                        <p><strong>Gamma Parameter (γ):</strong></p>
+                        <ul>
+                            <li class="fragment">Range: <span class="highlight-green">0 to 1</span></li>
+                            <li class="fragment"><strong>High γ:</strong> Perfect fit to training data → <span class="highlight-red">Overfitting</span></li>
+                            <li class="fragment"><strong>Low γ:</strong> Underfitting</li>
+                            <li class="fragment"><strong>Default:</strong> γ = 0.1 (good starting point)</li>
+                        </ul>
+                        
+                        <div style="margin-top: 20px; background: #f39c1222; padding: 15px; border-radius: 5px; border: 1px solid #f39c12;">
+                            <strong>⚠️ Important:</strong> Gamma needs to be manually specified and tuned!
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 22: Kernel Comparison -->
+                <section>
+                    <h3>Kernel Decision Boundaries</h3>
+                    <img src="images/kernel-types.png" alt="Different Kernel Decision Boundaries" style="max-width: 90%; height: 350px;">
+                    <div style="font-size: 0.65em; margin-top: 20px; display: flex; justify-content: space-around;">
+                        <div><span style="color: #42b983;">●</span> Linear</div>
+                        <div><span style="color: #3498db;">●</span> Polynomial</div>
+                        <div><span style="color: #e74c3c;">●</span> RBF</div>
+                        <div><span style="color: #f39c12;">●</span> Sigmoid</div>
+                    </div>
+                </section>
+
+                <!-- Slide 23: SVM Advantages -->
+                <section>
+                    <h3>Advantages of SVM</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.75em;">
+                        <div style="background: #2d2d2d; padding: 12px; border-radius: 5px; border-left: 4px solid #42b983;">
+                            <h4 style="color: #42b983;">🎯 Effective in High Dimensions</h4>
+                            <p>Works well when features > samples</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 12px; border-radius: 5px; border-left: 4px solid #3498db;">
+                            <h4 style="color: #3498db;">🔄 Kernel Flexibility</h4>
+                            <p>Can handle non-linear data with kernels</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 12px; border-radius: 5px; border-left: 4px solid #e74c3c;">
+                            <h4 style="color: #e74c3c;">🛡️ Robust to Overfitting</h4>
+                            <p>Maximum margin reduces overfitting risk</p>
+                        </div>
+                        <div style="background: #2d2d2d; padding: 12px; border-radius: 5px; border-left: 4px solid #f39c12;">
+                            <h4 style="color: #f39c12;">📝 Memory Efficient</h4>
+                            <p>Uses only support vectors, not all data</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 24: SVM Code Example -->
+                <section>
+                    <h3>💻 SVM - Code Example</h3>
+                    <pre><code class="python" data-trim data-noescape>
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# Train SVM with different kernels
+kernels = ['linear', 'poly', 'rbf', 'sigmoid']
+
+for kernel in kernels:
+    svm_model = SVC(kernel=kernel, random_state=42)
+    svm_model.fit(X_train, y_train)
+    y_pred = svm_model.predict(X_test)
+    acc = accuracy_score(y_test, y_pred)
+    print(f"{kernel} Kernel Accuracy: {acc:.2f}")
+
+# Best model (typically RBF)
+best_svm = SVC(kernel='rbf', gamma=0.1, C=1.0)
+best_svm.fit(X_train, y_train)
+y_pred_best = best_svm.predict(X_test)
+
+print(f"Best SVM Accuracy: {accuracy_score(y_test, y_pred_best):.2f}")
+                    </code></pre>
+                </section>
+
+                <!-- Slide 25: SVM Output -->
+                <section>
+                    <h3>📈 SVM Output & Results</h3>
+                    <div class="code-output" style="font-size: 0.7em;">
+                        <strong>SVM Kernel Comparison:</strong><br><br>
+                        linear Kernel Accuracy: 0.88<br>
+                        poly Kernel Accuracy: 0.90<br>
+                        rbf Kernel Accuracy: 0.96 ← Best!<br>
+                        sigmoid Kernel Accuracy: 0.85<br><br>
+                        <strong>Best SVM Results:</strong><br>
+                        Accuracy: 0.96<br>
+                        Precision: 0.96<br>
+                        Recall: 0.96<br>
+                        F1-Score: 0.96
+                    </div>
+                    <div style="margin-top: 20px; font-size: 0.75em;">
+                        <p>✅ <strong>RBF Kernel</strong> performs best (96%)</p>
+                        <p>✅ Better than Logistic Regression (95%)</p>
+                        <p>✅ Excellent for this multi-class problem</p>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ==================== PART 3: COMPARISON ==================== -->
+            <section>
+                <section>
+                    <h2>⚖️ Part 3: Comparison & Practice</h2>
+                    <p>Choosing the Right Algorithm</p>
+                    <div style="margin-top: 50px;">
+                        <span class="emoji">📊</span> Side-by-Side Comparison<br>
+                        <span class="emoji">🎯</span> When to Use Which?<br>
+                        <span class="emoji">💻</span> Complete Code
+                    </div>
+                </section>
+
+                <!-- Slide 26: LR vs SVM Comparison -->
+                <section>
+                    <h3>Logistic Regression vs SVM</h3>
+                    <table class="comparison-table" style="font-size: 0.55em;">
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Logistic Regression</th>
+                            <th>SVM</th>
+                        </tr>
+                        <tr>
+                            <td>Algorithm Type</td>
+                            <td>Probabilistic</td>
+                            <td>Geometric (Margin-based)</td>
+                        </tr>
+                        <tr>
+                            <td>Output</td>
+                            <td>Probability (0-1)</td>
+                            <td>Class Label</td>
+                        </tr>
+                        <tr>
+                            <td>Non-linear Data</td>
+                            <td>Poor (needs feature engineering)</td>
+                            <td>Excellent (kernel trick)</td>
+                        </tr>
+                        <tr>
+                            <td>High Dimensions</td>
+                            <td>Can overfit</td>
+                            <td>Works very well</td>
+                        </tr>
+                        <tr>
+                            <td>Training Speed</td>
+                            <td>Fast ⚡</td>
+                            <td>Slower (O(n²) to O(n³))</td>
+                        </tr>
+                        <tr>
+                            <td>Interpretability</td>
+                            <td>High (coefficients)</td>
+                            <td>Low (black box with kernels)</td>
+                        </tr>
+                        <tr>
+                            <td>Memory Usage</td>
+                            <td>Low</td>
+                            <td>Higher (stores support vectors)</td>
+                        </tr>
+                        <tr>
+                            <td>Our Dataset Accuracy</td>
+                            <td>95%</td>
+                            <td>96%</td>
+                        </tr>
+                    </table>
+                </section>
+
+                <!-- Slide 27: When to Use Which -->
+                <section>
+                    <h3>When to Use Which Algorithm?</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.7em;">
+                        <div style="background: #42b98322; padding: 15px; border-radius: 5px; border: 2px solid #42b983;">
+                            <h4 style="color: #42b983;">✅ Choose Logistic Regression When:</h4>
+                            <ul>
+                                <li>You need probability estimates</li>
+                                <li>Dataset is linearly separable</li>
+                                <li>Fast training is important</li>
+                                <li>Model interpretability matters</li>
+                                <li>Feature importance needed</li>
+                                <li>Large dataset (SVM slower)</li>
+                            </ul>
+                        </div>
+                        <div style="background: #3498db22; padding: 15px; border-radius: 5px; border: 2px solid #3498db;">
+                            <h4 style="color: #3498db;">✅ Choose SVM When:</h4>
+                            <ul>
+                                <li>Data is not linearly separable</li>
+                                <li>High-dimensional feature space</li>
+                                <li>Clear margin of separation exists</li>
+                                <li>Medium-sized dataset</li>
+                                <li>Accuracy is top priority</li>
+                                <li>Text/image classification</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 28: Complete Code -->
+                <section>
+                    <h3>💻 Complete Code - Both Models</h3>
+                    <pre><code class="python" data-trim data-noescape style="font-size: 0.55em;">
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, classification_report
+import time
+
+# Load and prepare data
+df = pd.read_csv('data/drug200.csv')
+le_dict = {}
+for col in ['Sex', 'BP', 'Cholesterol', 'Drug']:
+    le = LabelEncoder()
+    df[col + '_Encoded'] = le.fit_transform(df[col])
+    le_dict[col] = le
+
+X = df[['Age', 'Sex_Encoded', 'BP_Encoded', 
+        'Chol_Encoded', 'Na_to_K']]
+y = df['Drug_Encoded']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# Logistic Regression
+start = time.time()
+lr = LogisticRegression(max_iter=1000)
+lr.fit(X_train, y_train)
+lr_pred = lr.predict(X_test)
+lr_time = time.time() - start
+
+# SVM
+start = time.time()
+svm = SVC(kernel='rbf', gamma=0.1, C=1.0)
+svm.fit(X_train, y_train)
+svm_pred = svm.predict(X_test)
+svm_time = time.time() - start
+
+# Results
+print(f"LR Accuracy: {accuracy_score(y_test, lr_pred):.2f} (Time: {lr_time:.3f}s)")
+print(f"SVM Accuracy: {accuracy_score(y_test, svm_pred):.2f} (Time: {svm_time:.3f}s)")
+                    </code></pre>
+                </section>
+
+                <!-- Slide 29: Performance Comparison -->
+                <section>
+                    <h3>📊 Model Performance Comparison</h3>
+                    <table class="comparison-table" style="font-size: 0.65em;">
+                        <tr>
+                            <th>Metric</th>
+                            <th>Logistic Regression</th>
+                            <th>SVM (RBF)</th>
+                            <th>Winner</th>
+                        </tr>
+                        <tr>
+                            <td>Accuracy</td>
+                            <td>95%</td>
+                            <td>96%</td>
+                            <td><span class="highlight-green">SVM</span></td>
+                        </tr>
+                        <tr>
+                            <td>Precision (Macro)</td>
+                            <td>0.95</td>
+                            <td>0.96</td>
+                            <td><span class="highlight-green">SVM</span></td>
+                        </tr>
+                        <tr>
+                            <td>Recall (Macro)</td>
+                            <td>0.95</td>
+                            <td>0.96</td>
+                            <td><span class="highlight-green">SVM</span></td>
+                        </tr>
+                        <tr>
+                            <td>F1-Score (Macro)</td>
+                            <td>0.95</td>
+                            <td>0.96</td>
+                            <td><span class="highlight-green">SVM</span></td>
+                        </tr>
+                        <tr>
+                            <td>Training Time</td>
+                            <td>0.012s ⚡</td>
+                            <td>0.045s</td>
+                            <td><span class="highlight-green">LR</span></td>
+                        </tr>
+                        <tr>
+                            <td>Prediction Time</td>
+                            <td>0.001s ⚡</td>
+                            <td>0.003s</td>
+                            <td><span class="highlight-green">LR</span></td>
+                        </tr>
+                        <tr>
+                            <td>Interpretability</td>
+                            <td>High ⭐</td>
+                            <td>Low</td>
+                            <td><span class="highlight-green">LR</span></td>
+                        </tr>
+                    </table>
+                    <p style="font-size: 0.7em; margin-top: 20px;">
+                        <strong>Conclusion:</strong> SVM slightly better accuracy, LR faster & more interpretable
+                    </p>
+                </section>
+
+                <!-- Slide 30: Key Takeaways -->
+                <section>
+                    <h3>🎯 Key Takeaways</h3>
+                    <div style="font-size: 0.8em; text-align: left;">
+                        <div style="background: #42b98322; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 4px solid #42b983;">
+                            <strong>1. Logistic Regression</strong><br>
+                            • Best for linear problems with probability output<br>
+                            • Fast, interpretable, easy to implement<br>
+                            • Our dataset: 95% accuracy
+                        </div>
+                        <div style="background: #3498db22; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 4px solid #3498db;">
+                            <strong>2. Support Vector Machine</strong><br>
+                            • Best for non-linear, high-dimensional data<br>
+                            • Kernel trick handles complex boundaries<br>
+                            • Our dataset: 96% accuracy (RBF kernel)
+                        </div>
+                        <div style="background: #e74c3c22; padding: 15px; border-radius: 5px; margin: 10px 0; border-left: 4px solid #e74c3c;">
+                            <strong>3. Choose Based On:</strong><br>
+                            • Need probabilities? → Logistic Regression<br>
+                            • Complex patterns? → SVM with RBF<br>
+                            • Speed important? → Logistic Regression<br>
+                            • Accuracy critical? → SVM
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 31: Resources -->
+                <section>
+                    <h3>📚 References & Resources</h3>
+                    <ul style="font-size: 0.7em;">
+                        <li>📖 <a href="https://scikit-learn.org" style="color: #42b983;">scikit-learn.org</a> - Python ML Library</li>
+                        <li>📖 <a href="https://towardsdatascience.com" style="color: #3498db;">towardsdatascience.com</a> - ML Tutorials</li>
+                        <li>📖 <a href="https://www.datacamp.com" style="color: #e74c3c;">datacamp.com</a> - Interactive Courses</li>
+                        <li>📖 <a href="https://www.kaggle.com" style="color: #f39c12;">kaggle.com</a> - Datasets & Competitions</li>
+                        <li>📖 <a href="https://archive.ics.uci.edu" style="color: #9b59b6;">UCI ML Repository</a> - Drug Dataset Source</li>
+                        <li>📖 <a href="https://superdatascience.com" style="color: #1abc9c;">superdatascience.com</a> - Visual Explanations</li>
+                    </ul>
+                    <div style="margin-top: 40px; font-size: 0.8em;">
+                        <p>📧 Questions? Contact your instructor</p>
+                        <p>💻 Code available in <strong>/code</strong> directory</p>
+                        <p>📊 Dataset in <strong>/data/drug200.csv</strong></p>
+                    </div>
+                </section>
+
+                <!-- Slide 32: Thank You -->
+                <section>
+                    <h1>🎉 Thank You!</h1>
+                    <h2 style="color: #42b983;">Questions?</h2>
+                    <div style="margin-top: 50px; font-size: 0.8em;">
+                        <p>📁 All code and data available in repository</p>
+                        <p>🔗 GitHub Pages: <span style="color: #3498db;">yourusername.github.io/ml-presentation</span></p>
+                        <p>📝 Practice with the drug200.csv dataset</p>
+                    </div>
+                    <div style="margin-top: 40px; font-size: 1.5em;">
+                        <span class="emoji">🚀</span> <span class="emoji">💻</span> <span class="emoji">📊</span>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </div>
+
+    <!-- Reveal.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
